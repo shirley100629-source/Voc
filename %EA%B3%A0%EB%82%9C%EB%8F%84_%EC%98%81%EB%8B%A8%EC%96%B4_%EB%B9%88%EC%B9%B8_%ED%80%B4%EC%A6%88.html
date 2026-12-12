@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고난도 영단어 빈칸 훈련</title>
+<style>
+:root{--ink:#202433;--muted:#72798a;--line:#e7e8ee;--bg:#f5f6fa;--accent:#6656d9;--soft:#efedff;--good:#16845b;--bad:#c34d58}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:780px;margin:0 auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--accent)}.tag{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:7px 10px;border-radius:99px}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:0 0 9px;letter-spacing:-.04em}.sub{color:var(--muted);line-height:1.6;margin:0 0 24px;font-size:14px}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px #252b4210}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px}.toolbar label{font-size:13px;color:var(--muted);font-weight:700}
+select,button,input{font:inherit}select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:750;cursor:pointer;transition:.15s}button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--accent);color:#fff}.secondary{background:var(--soft);color:var(--accent)}.plain{background:#f1f2f6;color:#42495a}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px}.track{height:7px;background:#eff0f5;border-radius:20px;overflow:hidden;margin-bottom:26px}.fill{height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.number{font-size:13px;color:var(--muted);font-weight:700}.level{font-size:11px;font-weight:800;color:#8b5c20;background:#fff4df;padding:6px 9px;border-radius:99px}
+.prompt{font-size:clamp(19px,3.5vw,24px);line-height:1.75;letter-spacing:-.02em;margin:0 0 24px}.blank{display:inline-block;min-width:95px;border-bottom:2px solid var(--accent);color:var(--accent);font-weight:800;text-align:center;letter-spacing:.12em}
+.answer{display:flex;gap:9px}.answer input{min-width:0;flex:1;border:1.5px solid var(--line);border-radius:12px;padding:14px 15px;font-size:17px;outline:none}.answer input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6656d91a}
+.meaning{font-size:13px;color:var(--muted);margin:13px 0 0}.feedback{display:none;margin-top:18px;border-radius:13px;padding:14px 15px;line-height:1.55;font-size:14px}.feedback.good{display:block;background:#eaf7f1;color:#176b4d}.feedback.bad{display:block;background:#fff0f0;color:#9c3540}.feedback strong{font-size:16px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:20px}.finish{text-align:center;padding:25px 5px}.finish h2{font-size:28px;margin:5px 0 8px}.score{font-size:46px;font-weight:850;color:var(--accent);margin:18px 0}.hidden{display:none!important}
+@media(max-width:520px){main{padding:20px 13px 40px}.answer{flex-direction:column}.answer button{width:100%}.bottom{align-items:stretch;flex-direction:column-reverse}.bottom button{width:100%}.toolbar{align-items:flex-start}.toolbar select{flex:1}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">VOCAB LAB · EWHA HS</div><div class="tag">단어장 361–720 기반</div></div>
+<h1>문맥으로 뚫는<br>고난도 빈칸 퀴즈</h1>
+<p class="sub">외고·상위권 고등학교 수준의 문장입니다. 단순 암기보다 문맥과 미묘한 뜻의 차이를 읽고 답하세요.</p>
+<section class="panel">
+<div class="toolbar"><label for="count">문제 수</label><select id="count"><option value="10">10문제</option><option value="20" selected>20문제</option><option value="all">전체 57문제</option></select><button class="secondary" id="restart">새 세트 시작</button></div>
+<div id="quiz">
+<div class="stats"><span id="progressText">1 / 20</span><span id="scoreText">정답 0개</span></div><div class="track"><div class="fill" id="bar"></div></div>
+<div class="meta"><span class="number" id="wordNo">WORD No. 000</span><span class="level">HIGH · CONTEXT</span></div>
+<p class="prompt" id="sentence"></p>
+<div class="answer"><input id="entry" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="빈칸에 들어갈 영어 단어"><button class="primary" id="check">정답 확인</button></div>
+<p class="meaning" id="meaning">뜻 힌트는 정답 확인 후 표시됩니다.</p>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="actions"><button class="plain" id="hint">뜻 힌트 보기</button><button class="plain" id="show">정답 보기</button></div>
+<div class="bottom"><span class="note" id="status">철자까지 정확하게 입력해 보세요.</span><button class="primary" id="next" disabled>다음 문제 →</button></div>
+</div>
+<div id="finish" class="finish hidden"><div class="brand">SET COMPLETE</div><h2>세트 완료!</h2><div class="score" id="finalScore">0 / 20</div><p id="finalMsg" class="sub"></p><button class="primary" id="again">다시 풀기</button></div>
+</section>
+<p class="note">※ 문제의 빈칸 안에는 정답 단어가 없습니다. 각 문장도 정답 단어가 문맥 속에 그대로 노출되지 않도록 점검했습니다. 정답은 기본적으로 철자 일치로 채점합니다.</p>
+</main>
+<script>
+const bank = [{"n": 544, "w": "scope", "s": "The committee rejected the proposal because expanding the project into overseas markets fell outside the original ____ of the investigation.", "m": "범위, 영역; 기회·여지", "e": "scope"}, {"n": 548, "w": "gross", "s": "The company reported its ____ revenue before subtracting wages, rent, taxes, and other operating expenses.", "m": "총수익의, 총액의 (비용을 빼기 전)", "e": "gross"}, {"n": 549, "w": "speculate", "s": "Without reliable evidence, journalists should not ____ about the minister’s private motives as though their guesses were established facts.", "m": "추측하다; 투기하다", "e": "speculate"}, {"n": 553, "w": "integral", "s": "Although it appears minor, public trust is an ____ component of any institution that expects citizens to cooperate with it.", "m": "없어서는 안 될, 필수의", "e": "integral"}, {"n": 554, "w": "thread", "s": "A recurring theme runs like a ____ through the novel, connecting events that initially seem unrelated.", "m": "이야기 등의 가닥·맥락", "e": "thread"}, {"n": 555, "w": "legitimate", "s": "The residents had a ____ concern about the factory’s emissions; their complaint was supported by independent measurements.", "m": "합법적인; 타당한, 정당한", "e": "legitimate"}, {"n": 556, "w": "equate", "s": "It is a mistake to ____ popularity with competence, since being widely admired does not necessarily mean being capable.", "m": "동일시하다", "e": "equate"}, {"n": 559, "w": "representative", "s": "The survey cannot be trusted: its participants were drawn from a single private school and therefore were not ____ of the wider population.", "m": "대표적인, 대표하는", "e": "representative"}, {"n": 562, "w": "reproduce", "s": "For the experiment to be scientifically convincing, another research team must be able to ____ the same results under comparable conditions.", "m": "재현하다, 복사하다", "e": "reproduce"}, {"n": 566, "w": "abuse", "s": "The investigation revealed that the official had used public funds for personal benefit, an obvious ____ of authority.", "m": "남용하다; 남용, 학대", "e": "abuse"}, {"n": 568, "w": "advocate", "s": "Rather than merely criticizing the current policy, the organization seeks to ____ a more inclusive system of public education.", "m": "옹호하다, 지지하다", "e": "advocate"}, {"n": 570, "w": "accumulate", "s": "Small errors may seem harmless at first, but they can ____ over time and eventually undermine the entire analysis.", "m": "모으다, 축적하다", "e": "accumulate"}, {"n": 572, "w": "prolong", "s": "Introducing new conditions at this stage would only ____ the negotiations without making an agreement more likely.", "m": "연장하다", "e": "prolong"}, {"n": 575, "w": "propose", "s": "The researcher will ____ a revised model that accounts for the evidence ignored by earlier theories.", "m": "제안하다, 의도하다", "e": "propose"}, {"n": 577, "w": "compile", "s": "Before drawing a conclusion, the students were asked to ____ information from several primary sources into one organized report.", "m": "자료를 수집하다; 엮다, 편집하다", "e": "compile"}, {"n": 578, "w": "compromise", "s": "Neither side obtained everything it wanted; instead, both accepted a ____ that balanced cost with practical benefit.", "m": "타협, 절충", "e": "compromise"}, {"n": 579, "w": "condense", "s": "The editor had to ____ the twelve-page explanation into a brief summary while preserving its central argument.", "m": "응결시키다; 요약하다", "e": "condense"}, {"n": 580, "w": "conform", "s": "Applicants are required to ____ to the same safety standards, regardless of their experience or social status.", "m": "관습 등에 따르다, 순응하다", "e": "conform"}, {"n": 583, "w": "coincidence", "s": "The two researchers reached nearly identical conclusions independently; the similarity was more than a striking ____ to them.", "m": "우연의 일치; 동시 발생", "e": "coincidence"}, {"n": 587, "w": "contrast", "s": "The author places the crowded city beside the silent countryside to ____ two sharply different ways of life.", "m": "대조하다; 대조, 대비", "e": "contrast"}, {"n": 589, "w": "counteract", "s": "The new safety measures are intended to ____ the harmful effects of prolonged exposure to noise.", "m": "대항하다; (효력을) 중화하다", "e": "counteract"}, {"n": 591, "w": "degrade", "s": "Repeated exposure to extreme heat can ____ the material, reducing its strength and making it unreliable.", "m": "질적으로 저하시키다; 비하하다", "e": "degrade"}, {"n": 592, "w": "despise", "s": "The protagonist does not simply disagree with corruption; she openly ____ those who exploit the powerless for personal gain.", "m": "경멸하다, 깔보다", "e": "despise"}, {"n": 599, "w": "impersonal", "s": "The message sounded cold and ____ because it used standardized phrases instead of acknowledging the recipient’s individual circumstances.", "m": "비인격적인, 비개인적인", "e": "impersonal"}, {"n": 602, "w": "antipathy", "s": "Her deep ____ toward the proposal was not based on its cost but on the principle behind it.", "m": "반감, 혐오", "e": "antipathy"}, {"n": 608, "w": "endanger", "s": "Releasing untreated chemicals into the river could ____ species that depend on the ecosystem for survival.", "m": "위험에 빠뜨리다", "e": "endanger"}, {"n": 610, "w": "enlighten", "s": "The documentary does more than present facts; it helps ____ viewers about the historical forces behind the conflict.", "m": "계몽하다, 이해시키다", "e": "enlighten"}, {"n": 616, "w": "extinct", "s": "Once a species becomes ____, no living members remain anywhere on Earth.", "m": "멸종된, 사라진", "e": "extinct"}, {"n": 617, "w": "exaggerate", "s": "To make the danger sound more dramatic, the speaker chose to ____ the scale of the problem.", "m": "과장하다", "e": "exaggerate"}, {"n": 621, "w": "disorder", "s": "The sudden collapse of the communication network created widespread ____ throughout the organization.", "m": "혼란, 무질서; 장애", "e": "disorder"}, {"n": 623, "w": "discourage", "s": "The school introduced mentoring programs to ____ students from abandoning their studies after an early setback.", "m": "낙담시키다; 단념시키다", "e": "discourage"}, {"n": 626, "w": "inevitable", "s": "Given the continuing decline in resources, some form of change now seems ____ rather than merely possible.", "m": "불가피한", "e": "inevitable"}, {"n": 628, "w": "intact", "s": "Despite the building’s age and the storm’s force, the central archive remained ____ and its documents were still usable.", "m": "온전한, 손상되지 않은", "e": "intact"}, {"n": 631, "w": "insight", "s": "The historian’s greatest contribution was not a new list of events but a fresh ____ into why people interpreted them differently.", "m": "통찰력", "e": "insight"}, {"n": 639, "w": "interfere", "s": "A neutral observer should not ____ with the process, even when one outcome seems more desirable than another.", "m": "간섭하다, 방해하다", "e": "interfere"}, {"n": 643, "w": "subordinate", "s": "In the old hierarchy, junior employees were expected to remain ____ to senior managers and follow their decisions.", "m": "하위의; 종속적인; 하급자", "e": "subordinate"}, {"n": 645, "w": "suppress", "s": "A government that attempts to ____ all criticism may prevent public debate, but it cannot eliminate the underlying concerns.", "m": "진압하다; 억제하다, 참다", "e": "suppress"}, {"n": 647, "w": "superficial", "s": "His analysis was ____: it described visible differences but failed to examine the causes beneath them.", "m": "피상적인, 깊이가 없는", "e": "superficial"}, {"n": 650, "w": "surpass", "s": "The final results did not merely meet the original target; they managed to ____ every expectation set at the beginning.", "m": "능가하다, 뛰어넘다", "e": "surpass"}, {"n": 659, "w": "outweigh", "s": "Although the plan is expensive, its long-term educational benefits may ____ the initial financial burden.", "m": "~보다 더 크다, 중대하다", "e": "outweigh"}, {"n": 661, "w": "overlook", "s": "The report was otherwise thorough, but it appeared to ____ one crucial factor: the effect of seasonal changes.", "m": "간과하다; 눈감아주다", "e": "overlook"}, {"n": 664, "w": "overwhelm", "s": "The committee received so many conflicting documents that the sheer volume began to ____ its members.", "m": "압도하다; 제압하다", "e": "overwhelm"}, {"n": 668, "w": "persist", "s": "Even after several revisions, the same contradiction continued to ____, suggesting that the theory itself needed reconsideration.", "m": "고집하다; 지속되다", "e": "persist"}, {"n": 671, "w": "prevail", "s": "Although the reform faced strong opposition, the argument for equal access eventually came to ____.", "m": "이기다, 우세하다; 만연하다", "e": "prevail"}, {"n": 674, "w": "magnitude", "s": "The researchers underestimated the ____ of the earthquake; its effects extended far beyond the area first examined.", "m": "엄청난 중요도, 거대함; 규모", "e": "magnitude"}, {"n": 685, "w": "underestimate", "s": "Analysts initially ____ the time required to complete the project, assuming that every stage would proceed smoothly.", "m": "과소평가하다, 너무 적게 잡다", "e": "underestimate"}, {"n": 686, "w": "underlying", "s": "The disagreement over the budget concealed an ____ conflict about the institution’s priorities.", "m": "근본적인; 밑에 있는", "e": "underlying"}, {"n": 688, "w": "undergo", "s": "Before the new medicine can be approved, it must ____ a series of carefully controlled trials.", "m": "겪다, 경험하다", "e": "undergo"}, {"n": 691, "w": "uphold", "s": "The court ruled that the school had acted within the law and decided to ____ the original decision.", "m": "지지하다, 옹호하다; (법·원칙 등을) 유지하다", "e": "uphold"}, {"n": 700, "w": "strain", "s": "The sudden increase in demand placed considerable ____ on the hospital’s limited resources.", "m": "부담, 압박; 긴장", "e": "strain"}, {"n": 703, "w": "converse", "s": "The relationship is not one-way: as public opinion influences policy, the ____ can also occur.", "m": "정반대의; 거꾸로 된", "e": "converse"}, {"n": 705, "w": "reverse", "s": "The committee voted to ____ its earlier decision after new evidence demonstrated that the original policy had failed.", "m": "뒤집다, 번복하다; 반대의", "e": "reverse"}, {"n": 710, "w": "worsen", "s": "If the authorities delay taking action, the shortage is likely to ____ rather than resolve itself.", "m": "악화되다, 악화시키다", "e": "worsen"}, {"n": 711, "w": "broaden", "s": "Studying unfamiliar perspectives can ____ a student’s understanding of issues that once seemed simple.", "m": "넓히다, 넓어지다", "e": "broaden"}, {"n": 715, "w": "durable", "s": "The designers selected a ____ material that could withstand years of use without losing its basic properties.", "m": "내구성이 있는, 오래가는", "e": "durable"}, {"n": 716, "w": "credible", "s": "A claim becomes more ____ when it is supported by independently verified evidence rather than anonymous rumors.", "m": "믿을 수 있는", "e": "credible"}, {"n": 720, "w": "eligible", "s": "Only applicants who meet the age and residency requirements are ____ to receive the scholarship.", "m": "자격이 있는, 적격의", "e": "eligible"}];
+let deck=[], idx=0, score=0, checked=false, hintShown=false, total=20;
+const $=id=>document.getElementById(id);
+function start(){
+ const amount=$('count').value;
+ deck=[...bank].sort(()=>Math.random()-.5);
+ total=amount==='all'?deck.length:Number(amount);
+ deck=deck.slice(0,total);idx=0;score=0;
+ $('quiz').classList.remove('hidden');$('finish').classList.add('hidden');render();
+}
+function render(){
+ const q=deck[idx];checked=false;hintShown=false;
+ $('progressText').textContent=`${idx+1} / ${total}`;
+ $('scoreText').textContent=`정답 ${score}개`;
+ $('bar').style.width=`${idx/total*100}%`;
+ $('wordNo').textContent=`WORD No. ${q.n}`;
+ $('sentence').innerHTML=q.s.replace('____','<span class="blank">________</span>');
+ $('entry').value='';$('entry').disabled=false;$('check').disabled=false;
+ $('meaning').textContent='뜻 힌트는 정답 확인 후 표시됩니다.';
+ $('feedback').className='feedback';$('feedback').textContent='';
+ $('hint').disabled=false;$('show').disabled=false;
+ $('next').disabled=true;$('next').textContent=idx===total-1?'결과 보기 →':'다음 문제 →';
+ $('status').textContent='철자까지 정확하게 입력해 보세요.';
+ $('entry').focus();
+}
+function mark(reveal=false){
+ if(checked)return;
+ const q=deck[idx], val=$('entry').value.trim().toLowerCase();
+ if(!reveal && !val){$('status').textContent='먼저 답을 입력해 주세요.';return;}
+ checked=true;
+ const correct=val===q.w.toLowerCase();
+ if(correct&&!reveal)score++;
+ $('entry').disabled=true;$('check').disabled=true;$('next').disabled=false;
+ $('meaning').textContent='뜻: '+q.m;
+ $('feedback').className='feedback '+(correct&&!reveal?'good':'bad');
+ $('feedback').innerHTML=correct&&!reveal?`<strong>정답입니다!</strong><br>문맥을 정확하게 읽었어요.`:`<strong>${reveal?'정답 확인':'아쉽지만 오답입니다.'}</strong><br>정답: <strong>${q.w}</strong>`;
+ $('scoreText').textContent=`정답 ${score}개`;
+ $('status').textContent=correct&&!reveal?'좋아요. 다음 문제로 넘어가세요.':'정답의 의미와 문장 속 쓰임을 확인하세요.';
+ $('hint').disabled=true;$('show').disabled=true;
+}
+function next(){
+ if(!checked)return;
+ if(idx<total-1){idx++;render();}else{
+ $('quiz').classList.add('hidden');$('finish').classList.remove('hidden');
+ $('finalScore').textContent=`${score} / ${total}`;
+ const pct=Math.round(score/total*100);
+ $('finalMsg').textContent=pct>=90?'매우 탄탄합니다. 어려운 문맥에서도 어휘를 정확히 골랐어요.':pct>=70?'좋은 결과예요. 틀린 단어의 의미 차이를 다시 확인해 보세요.':'틀린 문제를 복습하면 실력이 빠르게 올라갈 거예요.';
+ }
+}
+$('check').onclick=()=>mark();$('entry').addEventListener('keydown',e=>{if(e.key==='Enter'){if(checked)next();else mark();}});
+$('next').onclick=next;$('restart').onclick=start;$('again').onclick=start;
+$('hint').onclick=()=>{if(!hintShown){$('meaning').textContent='뜻 힌트: '+deck[idx].m;hintShown=true;}};
+$('show').onclick=()=>mark(true);
+start();
+</script></body></html>
